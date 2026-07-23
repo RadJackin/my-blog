@@ -1,0 +1,76 @@
+---
+// 首页 —— 展示所有博客文章
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import BlogCard from '../components/BlogCard.astro';
+
+const posts = await getCollection('blog');
+// 按发布日期倒序排列，过滤草稿
+const publishedPosts = posts
+  .filter((post) => !post.data.draft)
+  .sort((a, b) => b.data.pubDate.getTime() - a.data.pubDate.getTime());
+---
+
+<BaseLayout title="首页">
+  <section class="hero">
+    <h1 class="hero-title">👋 你好，我是 Leo</h1>
+    <p class="hero-subtitle">
+      一个从零开始的学习者。这里记录我的每一步成长——编程、写作、思考和探索。
+    </p>
+    <p class="hero-meta">
+      目前写了 <strong>{publishedPosts.length}</strong> 篇文章，还在持续更新中 ✍️
+    </p>
+  </section>
+
+  <section class="post-list">
+    {
+      publishedPosts.length === 0 ? (
+        <p class="empty-msg">还没有文章，第一篇正在路上… 🚧</p>
+      ) : (
+        publishedPosts.map((post) => (
+          <BlogCard
+            title={post.data.title}
+            description={post.data.description}
+            pubDate={post.data.pubDate}
+            slug={post.id.replace(/\.md$/, '')}
+            tags={post.data.tags}
+          />
+        ))
+      )
+    }
+  </section>
+</BaseLayout>
+
+<style>
+  .hero {
+    margin-bottom: 3rem;
+  }
+
+  .hero-title {
+    font-size: 2rem;
+    margin: 0 0 0.75rem;
+  }
+
+  .hero-subtitle {
+    font-size: 1.05rem;
+    color: var(--color-text-secondary);
+    line-height: 1.7;
+    max-width: 600px;
+  }
+
+  .hero-meta {
+    margin-top: 0.75rem;
+    font-size: 0.9rem;
+    color: var(--color-text-muted);
+  }
+
+  .post-list {
+    margin-top: 0.5rem;
+  }
+
+  .empty-msg {
+    text-align: center;
+    color: var(--color-text-muted);
+    padding: 3rem 0;
+  }
+</style>
